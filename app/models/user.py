@@ -15,3 +15,7 @@ class User(Base):
     profile    = relationship("UserProfile", back_populates="user", uselist=False)
     workouts   = relationship("WorkoutSession", back_populates="user")
     records    = relationship("PersonalRecord", back_populates="user")
+    refresh_tokens = relationship(
+        "RefreshToken", back_populates="user",
+        cascade="all, delete-orphan", passive_deletes=True,
+    )

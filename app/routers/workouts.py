@@ -12,7 +12,7 @@ router = APIRouter(prefix="/workouts", tags=["Workouts"])
 
 @router.post("/", response_model=WorkoutResponse)
 def create_workout(data: WorkoutCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    session = WorkoutSession(user_id=current_user.id, **data.dict())
+    session = WorkoutSession(user_id=current_user.id, **data.model_dump())
     db.add(session)
     db.commit()
     db.refresh(session)
@@ -20,7 +20,12 @@ def create_workout(data: WorkoutCreate, db: Session = Depends(get_db), current_u
 
 @router.get("/", response_model=List[WorkoutResponse])
 def get_workouts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return db.query(WorkoutSession).filter(WorkoutSession.user_id == current_user.id).all()
+    return (
+        db.query(WorkoutSession)
+        .filter(WorkoutSession.user_id == current_user.id)
+        .order_by(WorkoutSession.date.desc(), WorkoutSession.id.desc())
+        .all()
+    )
 
 @router.delete("/{session_id}")
 def delete_workout(session_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -29,4 +34,4 @@ def delete_workout(session_id: int, db: Session = Depends(get_db), current_user:
         raise HTTPException(status_code=404, detail="Session not found")
     db.delete(session)
     db.commit()
-    return {"message": "Deleted successfully"}
+    return {"message": "Deleted successfully"}

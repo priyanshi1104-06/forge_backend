@@ -21,7 +21,7 @@ def log_exercise(data: ExerciseLog, db: Session = Depends(get_db), current_user:
     if not session:
         raise HTTPException(status_code=404, detail="Workout session not found")
 
-    exercise = Exercise(**data.dict())
+    exercise = Exercise(**data.model_dump())
     db.add(exercise)
     db.commit()
     db.refresh(exercise)

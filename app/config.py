@@ -22,8 +22,12 @@ DATABASE_URL = _database_url()
 
 JWT_SECRET = _required("JWT_SECRET_KEY")
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
-JWT_EXPIRY = int(os.getenv("JWT_EXPIRY_MINUTES", 60))  # temporary, removed in Step 2
 
+ACCESS_TOKEN_MINUTES = int(os.getenv("ACCESS_TOKEN_MINUTES", 15))
+REFRESH_TOKEN_DAYS = int(os.getenv("REFRESH_TOKEN_DAYS", 30))
+
+# Comma-separated list of allowed frontend origins, e.g. "https://forge.netlify.app,http://localhost:5000".
+# Empty means allow any origin (fine for local dev).
 CORS_ORIGINS = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
 
 GROQ_KEY = os.getenv("GROQ_API_KEY")

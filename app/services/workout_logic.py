@@ -1,4 +1,5 @@
 from sqlalchemy.orm import Session
+from sqlalchemy.sql import func
 from app.models.record import PersonalRecord
 
 def update_pr(db: Session, user_id: int, exercise_name: str, weight_kg: float):
@@ -13,4 +14,5 @@ def update_pr(db: Session, user_id: int, exercise_name: str, weight_kg: float):
         db.commit()
     elif weight_kg > existing.max_weight_kg:
         existing.max_weight_kg = weight_kg
-        db.commit()
+        existing.achieved_at = func.now()
+        db.commit()

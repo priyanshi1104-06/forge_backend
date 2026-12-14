@@ -5,3 +5,4 @@ from app.models.workout import WorkoutSession  # noqa: F401
 from app.models.exercise import Exercise  # noqa: F401
 from app.models.record import PersonalRecord  # noqa: F401
 from app.models.ai_recommendation import AIRecommendation  # noqa: F401
+from app.models.refresh_token import RefreshToken  # noqa: F401

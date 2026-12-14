@@ -14,3 +14,8 @@ class UserProfile(Base):
     experience_level = Column(String, nullable=True)
 
     user = relationship("User", back_populates="profile")
+
+    @property
+    def is_calibrated(self) -> bool:
+        # The calibration screen only collects weight and height.
+        return bool(self.weight_kg) and bool(self.height_cm)
