@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.db
+*.log
+.git/
+tests/
+forge_app/
+prod_url.txt
