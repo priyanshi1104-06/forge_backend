@@ -112,3 +112,61 @@ def get_recommendation(profile: dict, goal: str, include_diet: bool, include_wor
     if not content:
         return _fallback(profile, goal, include_diet, include_workout, f"{AI_PROVIDER}: empty response")
     return content
+
+
+# ---------------------------------------------------------------------------
+# Coach chat (multi-turn)
+# ---------------------------------------------------------------------------
+
+class AIUnavailable(Exception):
+    """The AI provider could not answer right now."""
+
+
+def _gemini_chat(system: str, history: list) -> str:
+    if not GEMINI_KEY:
+        raise RuntimeError("GEMINI_API_KEY is not set")
+    contents = [
+        {"role": "model" if m["role"] == "assistant" else "user", "parts": [{"text": m["content"]}]}
+        for m in history
+    ]
+    r = httpx.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent",
+        headers={"x-goog-api-key": GEMINI_KEY, "Content-Type": "application/json"},
+        json={"systemInstruction": {"parts": [{"text": system}]}, "contents": contents},
+        timeout=TIMEOUT,
+    )
+    r.raise_for_status()
+    parts = r.json()["candidates"][0]["content"]["parts"]
+    return "".join(p.get("text", "") for p in parts).strip()
+
+
+def _groq_chat(system: str, history: list) -> str:
+    if not GROQ_KEY:
+        raise RuntimeError("GROQ_API_KEY is not set")
+    messages = [{"role": "system", "content": system}] + [
+        {"role": m["role"], "content": m["content"]} for m in history
+    ]
+    r = httpx.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers={"Authorization": f"Bearer {GROQ_KEY}"},
+        json={"model": GROQ_MODEL, "messages": messages},
+        timeout=TIMEOUT,
+    )
+    r.raise_for_status()
+    return (r.json()["choices"][0]["message"]["content"] or "").strip()
+
+
+_CHAT_PROVIDERS = {"gemini": _gemini_chat, "groq": _groq_chat}
+
+
+def coach_reply(system: str, history: list) -> str:
+    """history: [{"role": "user"|"assistant", "content": str}, ...] ending with the user's message."""
+    call = _CHAT_PROVIDERS.get(AI_PROVIDER, _gemini_chat)
+    try:
+        text = call(system, history)
+    except Exception as error:
+        print(f"Coach AI failed: {AI_PROVIDER}: {error!r}"[:300])
+        raise AIUnavailable() from error
+    if not text:
+        raise AIUnavailable()
+    return text

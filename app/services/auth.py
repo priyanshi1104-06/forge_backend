@@ -7,11 +7,11 @@ from jose import JWTError, jwt
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
-from app.config import ACCESS_TOKEN_MINUTES, JWT_ALGORITHM, JWT_SECRET, REFRESH_TOKEN_DAYS
+from app.config import ACCESS_TOKEN_MINUTES, BCRYPT_ROUNDS, JWT_ALGORITHM, JWT_SECRET, REFRESH_TOKEN_DAYS
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=BCRYPT_ROUNDS)
 
 
 def _now() -> datetime:

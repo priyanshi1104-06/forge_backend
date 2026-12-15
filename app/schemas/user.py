@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
@@ -47,12 +48,25 @@ class ProfileUpdate(BaseModel):
     height_cm: Optional[float] = Field(default=None, gt=80, le=260)
     fitness_goal: Optional[str] = Field(default=None, max_length=100)
     experience_level: Optional[str] = Field(default=None, max_length=50)
+    date_of_birth: Optional[date] = None
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def sensible_dob(cls, value):
+        if value is None:
+            return value
+        today = date.today()
+        age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+        if not 10 <= age <= 100:
+            raise ValueError("Date of birth must give an age between 10 and 100")
+        return value
 
 
 class ProfileResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
-    age: Optional[int]
+    age: Optional[int] = Field(default=None, validation_alias="current_age")
+    date_of_birth: Optional[date] = None
     weight_kg: Optional[float]
     height_cm: Optional[float]
     fitness_goal: Optional[str]

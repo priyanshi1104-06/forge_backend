@@ -110,3 +110,45 @@ def get_exercise_pr(exercise_name: str, db: Session = Depends(get_db), current_u
         PersonalRecord.exercise_name == exercise_name
     ).first()
     return record
+
+
+# ---------------------------------------------------------------------------
+# Phase 2: streaks, calendar, weekly stats, volume trend, PR history
+# ---------------------------------------------------------------------------
+from datetime import date as _date  # noqa: E402
+
+from app.services import stats  # noqa: E402
+
+
+@router.get("/overview")
+def progress_overview(
+    year: int = None, month: int = None,
+    db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
+):
+    """Everything the Home screen needs in one call."""
+    today = _date.today()
+    return {
+        "streak": stats.streak_info(db, current_user.id, today),
+        "calendar": stats.calendar_month(db, current_user.id, year or today.year, month or today.month),
+        "week": stats.weekly_stats(db, current_user.id, today),
+    }
+
+
+@router.get("/calendar")
+def progress_calendar(year: int, month: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return stats.calendar_month(db, current_user.id, year, month)
+
+
+@router.get("/volume")
+def progress_volume(weeks: int = 12, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return stats.volume_trend(db, current_user.id, max(1, min(weeks, 52)))
+
+
+@router.get("/lifts")
+def progress_lifts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return stats.lift_names(db, current_user.id)
+
+
+@router.get("/lifts/{exercise_name}/history")
+def progress_lift_history(exercise_name: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return stats.pr_history(db, current_user.id, exercise_name)

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.config import CORS_ORIGINS
 from app.database import get_db
-from app.routers import auth, users, workouts, exercises, progress, ai
+from app.routers import auth, users, workouts, exercises, progress, ai, routines, checkins, coach, notifications
 
 app = FastAPI(title="FORGE API")
 
@@ -22,6 +22,10 @@ app.include_router(workouts.router)
 app.include_router(exercises.router)
 app.include_router(progress.router)
 app.include_router(ai.router)
+app.include_router(routines.router)
+app.include_router(checkins.router)
+app.include_router(coach.router)
+app.include_router(notifications.router)
 
 
 @app.get("/")

@@ -26,8 +26,8 @@ def log_exercise(data: ExerciseLog, db: Session = Depends(get_db), current_user:
     db.add(exercise)
     db.commit()
     db.refresh(exercise)
-    update_pr(db, current_user.id, data.name, data.weight_kg)
-    return exercise
+    new_pr = update_pr(db, current_user.id, data.name, data.weight_kg)
+    return {**ExerciseResponse.model_validate(exercise).model_dump(), "new_pr": new_pr}
 
 @router.get("/{session_id}", response_model=List[ExerciseResponse])
 def get_exercises(session_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):

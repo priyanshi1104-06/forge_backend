@@ -42,6 +42,8 @@ def update_profile(data: ProfileUpdate, db: Session = Depends(get_db), current_u
     profile = _get_or_create_profile(db, current_user)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(profile, field, value)
+    if profile.date_of_birth:
+        profile.age = profile.current_age  # keep the old column in step
     db.commit()
     db.refresh(profile)
     return profile
