@@ -4,7 +4,7 @@ from app.database import get_db
 from app.models.ai_recommendation import AIRecommendation
 from app.models.profile import UserProfile
 from app.schemas.ai import RecommendationRequest, RecommendationResponse
-from app.services.groq_ai import get_recommendation
+from app.services.ai import get_recommendation
 from app.routers.users import get_current_user
 from app.models.user import User
 router = APIRouter(prefix="/ai", tags=["AI"])
