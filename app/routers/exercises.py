@@ -11,6 +11,7 @@ from app.models.user import User
 
 router = APIRouter(prefix="/exercises", tags=["Exercises"])
 
+@router.post("", response_model=ExerciseResponse, include_in_schema=False)  # Lambda URLs drop the trailing slash
 @router.post("/", response_model=ExerciseResponse)
 def log_exercise(data: ExerciseLog, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     session = db.query(WorkoutSession).filter(

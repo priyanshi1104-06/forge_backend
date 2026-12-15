@@ -10,6 +10,7 @@ from app.models.user import User
 
 router = APIRouter(prefix="/workouts", tags=["Workouts"])
 
+@router.post("", response_model=WorkoutResponse, include_in_schema=False)  # Lambda URLs drop the trailing slash
 @router.post("/", response_model=WorkoutResponse)
 def create_workout(data: WorkoutCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     session = WorkoutSession(user_id=current_user.id, **data.model_dump())
@@ -18,6 +19,7 @@ def create_workout(data: WorkoutCreate, db: Session = Depends(get_db), current_u
     db.refresh(session)
     return session
 
+@router.get("", response_model=List[WorkoutResponse], include_in_schema=False)  # Lambda URLs drop the trailing slash
 @router.get("/", response_model=List[WorkoutResponse])
 def get_workouts(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     return (
