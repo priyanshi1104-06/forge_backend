@@ -46,6 +46,7 @@ def test_streak_calendar_and_week():
     assert o["streak"]["current"] == 4 and o["streak"]["at_risk"] is False
     assert any(c["date"] == str(today) for c in o["calendar"])
     assert o["week"]["this_week"]["workouts"] >= 1
+    assert o["checkin"]["due"] is True and "unread" in o and o["name"]
 
 
 def test_volume_and_pr_history_and_pr_alert():

@@ -118,6 +118,8 @@ def get_exercise_pr(exercise_name: str, db: Session = Depends(get_db), current_u
 from datetime import date as _date  # noqa: E402
 
 from app.services import stats  # noqa: E402
+from app.models.notification import Notification  # noqa: E402
+from app.routers.checkins import checkin_summary  # noqa: E402
 
 
 @router.get("/overview")
@@ -131,6 +133,12 @@ def progress_overview(
         "streak": stats.streak_info(db, current_user.id, today),
         "calendar": stats.calendar_month(db, current_user.id, year or today.year, month or today.month),
         "week": stats.weekly_stats(db, current_user.id, today),
+        # Folded in so Home needs a single request (fewer cold starts on Lambda).
+        "name": current_user.name,
+        "checkin": checkin_summary(db, current_user),
+        "unread": db.query(Notification).filter(
+            Notification.user_id == current_user.id, Notification.read_at.is_(None)
+        ).count(),
     }
 
 
