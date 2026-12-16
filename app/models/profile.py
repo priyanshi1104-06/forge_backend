@@ -7,9 +7,9 @@ class UserProfile(Base):
 
     id               = Column(Integer, primary_key=True, index=True)
     user_id          = Column(Integer, ForeignKey("users.id"), unique=True)
-    age              = Column(Integer, nullable=True)
-    weight_kg        = Column(Float, nullable=True)
-    height_cm        = Column(Float, nullable=True)
+    age              = Column(Integer, nullable=False)
+    weight_kg        = Column(Float, nullable=False)
+    height_cm        = Column(Float, nullable=False)
     fitness_goal     = Column(String, nullable=True)
     experience_level = Column(String, nullable=True)
 
