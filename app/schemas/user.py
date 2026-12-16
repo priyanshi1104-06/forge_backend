@@ -61,6 +61,15 @@ class ProfileUpdate(BaseModel):
             raise ValueError("Date of birth must give an age between 10 and 100")
         return value
 
+    @field_validator("weight_kg", "height_cm")
+    @classmethod
+    def not_cleared(cls, value):
+        # Runs only when the field is sent. Height and weight can be changed but not emptied,
+        # because the app needs them (BMI, coach context, is_calibrated).
+        if value is None:
+            raise ValueError("Height and weight can't be empty")
+        return value
+
 
 class ProfileResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)

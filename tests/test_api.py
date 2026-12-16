@@ -103,6 +103,9 @@ def test_calibration_flag():
     assert r.status_code == 200
     assert r.json()["is_calibrated"] is True
     assert client.put("/users/profile", headers=h, json={"weight_kg": -5}).status_code == 422
+    assert client.put("/users/profile", headers=h, json={"weight_kg": None}).status_code == 422
+    assert client.put("/users/profile", headers=h, json={"height_cm": None}).status_code == 422
+    assert client.put("/users/profile", headers=h, json={"fitness_goal": "Strength"}).status_code == 200
 
 
 def test_workout_with_exercises_can_be_deleted_and_prs_update():
